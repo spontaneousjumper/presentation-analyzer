@@ -1,6 +1,7 @@
 import type { Model } from '../types/analyzer';
 
 type MethodSelectorProps = {
+	label?: string;
 	models: Model[];
 	loading: boolean;
 	error: string | null;
@@ -9,6 +10,7 @@ type MethodSelectorProps = {
 };
 
 export function MethodSelector({
+	label = 'Выберите модель',
 	models,
 	loading,
 	error,
@@ -26,7 +28,7 @@ export function MethodSelector({
 	return (
 		<div className='space-y-2'>
 			<label className='text-sm font-medium text-slate-700'>
-				Выберите модель
+				{label}
 				<select
 					className='mt-2 w-full rounded border border-slate-200 bg-white px-3 py-2 text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200'
 					value={value}
@@ -40,12 +42,6 @@ export function MethodSelector({
 					))}
 				</select>
 			</label>
-			{value ? (
-				<p className='text-sm text-slate-500'>
-					Активный метод:{' '}
-					{models.find((model) => String(model.id) === value)?.name}
-				</p>
-			) : null}
 		</div>
 	);
 }

@@ -45,12 +45,22 @@ type AnalyzerPageProps = {
 
 export function AnalyzerPage({ initialFileId }: AnalyzerPageProps) {
 	const navigate = useNavigate();
-	const { data: models = [], isPending, error } = useModelsQuery();
+	const { data: modelsData, isPending, error } = useModelsQuery();
 	const { mutateAsync, isPending: isSubmitting } = useAnalyzeMutation();
+
+	const vlmModels = useMemo(
+		() => modelsData?.vlmModels ?? [],
+		[modelsData?.vlmModels]
+	);
+	const llmModels = useMemo(
+		() => modelsData?.llmModels ?? [],
+		[modelsData?.llmModels]
+	);
 
 	const [state, setState] = useState({
 		file: null as File | null,
-		selectedModelId: '',
+		selectedVlmModelId: '',
+		selectedLlmModelId: '',
 		useRag: false,
 		firstSlide: true,
 		lastSlide: true,
@@ -64,25 +74,42 @@ export function AnalyzerPage({ initialFileId }: AnalyzerPageProps) {
 		copyMessage: null as string | null,
 	});
 
-	// Вычисляем эффективный modelId: используем выбранный, если он валиден, иначе первый доступный
-	const effectiveModelId = useMemo(() => {
-		// Если есть выбранный ID и он валиден, используем его
+	// Вычисляем эффективные modelId: используем выбранные, если они валидны, иначе первые доступные
+	const effectiveVlmModelId = useMemo(() => {
 		if (
-			state.selectedModelId &&
-			models.some((m) => String(m.id) === state.selectedModelId)
+			state.selectedVlmModelId &&
+			vlmModels.some((m) => String(m.id) === state.selectedVlmModelId)
 		) {
-			return state.selectedModelId;
+			return state.selectedVlmModelId;
 		}
-		// Если есть модели, но ничего не выбрано, возвращаем первый (только для вычисления, не обновляем состояние)
-		if (models.length > 0) {
-			return String(models[0].id);
+		if (vlmModels.length > 0) {
+			return String(vlmModels[0].id);
 		}
 		return '';
-	}, [models, state.selectedModelId]);
+	}, [vlmModels, state.selectedVlmModelId]);
 
-	const selectedModelName = useMemo(() => {
-		return models.find((model) => String(model.id) === effectiveModelId)?.name;
-	}, [models, effectiveModelId]);
+	const effectiveLlmModelId = useMemo(() => {
+		if (
+			state.selectedLlmModelId &&
+			llmModels.some((m) => String(m.id) === state.selectedLlmModelId)
+		) {
+			return state.selectedLlmModelId;
+		}
+		if (llmModels.length > 0) {
+			return String(llmModels[0].id);
+		}
+		return '';
+	}, [llmModels, state.selectedLlmModelId]);
+
+	const selectedVlmModelName = useMemo(() => {
+		return vlmModels.find((model) => String(model.id) === effectiveVlmModelId)
+			?.name;
+	}, [vlmModels, effectiveVlmModelId]);
+
+	const selectedLlmModelName = useMemo(() => {
+		return llmModels.find((model) => String(model.id) === effectiveLlmModelId)
+			?.name;
+	}, [llmModels, effectiveLlmModelId]);
 
 	const handleCriteriaChange = (
 		next: Partial<{
@@ -106,10 +133,10 @@ export function AnalyzerPage({ initialFileId }: AnalyzerPageProps) {
 			return;
 		}
 
-		if (!effectiveModelId) {
+		if (!effectiveVlmModelId || !effectiveLlmModelId) {
 			setState((prev) => ({
 				...prev,
-				submitError: 'Выберите метод обработки.',
+				submitError: 'Выберите VLM и LLM модели.',
 			}));
 			return;
 		}
@@ -117,9 +144,10 @@ export function AnalyzerPage({ initialFileId }: AnalyzerPageProps) {
 		setState((prev) => ({ ...prev, submitError: null, copyMessage: null }));
 
 		try {
+			// Используем VLM модель как основную (можно изменить логику при необходимости)
 			const result = await mutateAsync({
 				file: state.file,
-				modelId: effectiveModelId,
+				modelId: effectiveVlmModelId,
 				useRag: state.useRag,
 				firstSlide: state.firstSlide,
 				lastSlide: state.lastSlide,
@@ -177,10 +205,15 @@ export function AnalyzerPage({ initialFileId }: AnalyzerPageProps) {
 						Загрузите PDF, выберите способ анализа и получите сводку ошибок по
 						каждому слайду.
 					</p>
-					{selectedModelName ? (
-						<p className='text-sm text-slate-500'>
-							Текущий метод обработки: {selectedModelName}
-						</p>
+					{selectedVlmModelName || selectedLlmModelName ? (
+						<div className='space-y-1 text-sm text-slate-500'>
+							{selectedVlmModelName && (
+								<p>VLM модель: {selectedVlmModelName}</p>
+							)}
+							{selectedLlmModelName && (
+								<p>LLM модель: {selectedLlmModelName}</p>
+							)}
+						</div>
 					) : null}
 				</header>
 
@@ -206,15 +239,34 @@ export function AnalyzerPage({ initialFileId }: AnalyzerPageProps) {
 									<span>Загрузка методов...</span>
 								</div>
 							) : (
-								<MethodSelector
-									models={models}
-									loading={false}
-									error={error instanceof Error ? error.message : null}
-									value={effectiveModelId}
-									onChange={(modelId) =>
-										setState((prev) => ({ ...prev, selectedModelId: modelId }))
-									}
-								/>
+								<div className='space-y-4'>
+									<MethodSelector
+										label='VLM модель'
+										models={vlmModels}
+										loading={false}
+										error={error instanceof Error ? error.message : null}
+										value={effectiveVlmModelId}
+										onChange={(modelId) =>
+											setState((prev) => ({
+												...prev,
+												selectedVlmModelId: modelId,
+											}))
+										}
+									/>
+									<MethodSelector
+										label='LLM модель'
+										models={llmModels}
+										loading={false}
+										error={error instanceof Error ? error.message : null}
+										value={effectiveLlmModelId}
+										onChange={(modelId) =>
+											setState((prev) => ({
+												...prev,
+												selectedLlmModelId: modelId,
+											}))
+										}
+									/>
+								</div>
 							)}
 						</SectionCard>
 
@@ -242,7 +294,12 @@ export function AnalyzerPage({ initialFileId }: AnalyzerPageProps) {
 						<div className='flex flex-wrap gap-3'>
 							<button
 								type='button'
-								disabled={!state.file || !effectiveModelId || isSubmitting}
+								disabled={
+									!state.file ||
+									!effectiveVlmModelId ||
+									!effectiveLlmModelId ||
+									isSubmitting
+								}
 								className='inline-flex items-center justify-center rounded bg-brand-600 px-6 py-3 text-base font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:bg-slate-300'
 								onClick={handleSubmit}
 							>
