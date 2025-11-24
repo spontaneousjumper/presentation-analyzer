@@ -1,73 +1,60 @@
-# React + TypeScript + Vite
+# Presentation Analyzer Client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Интерфейс для анализа презентаций. Проект написан на React + TypeScript и собирается через Vite.
 
-Currently, two official plugins are available:
+## Требования
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Node.js 20+ (для локальной сборки без контейнера)
+- Yarn 4 (менеджер пакетов управляется через Corepack)
+- Docker 24+ и Docker Compose v2 — для контейнеризации и локального запуска
 
-## React Compiler
+## Локальная разработка (без Docker)
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+yarn install
+yarn dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+По умолчанию Vite поднимает dev-сервер на `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Переменные окружения
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Используйте `.env` файлы или переменные окружения. Основная переменная:
+
+- `VITE_API_BASE_URL` — базовый URL backend API. Пример: `http://localhost:8000`.
+
+## Docker
+
+### Сборка production-образа
+
+```bash
+docker build -t presentation-analyzer-client .
 ```
+
+Контейнер запускает nginx и отдает статический бандл на порту `80`:
+
+```bash
+docker run -p 8080:80 presentation-analyzer-client
+```
+
+### Локальный запуск в контейнере (docker compose)
+
+```bash
+docker compose up --build
+```
+
+- Приложение доступно на `http://localhost:5173`.
+- Исходники монтируются в контейнер, hot-reload работает как обычно.
+- Вы можете переопределить `VITE_API_BASE_URL` в `.env` или через `docker compose --env-file`.
+
+Остановка:
+
+```bash
+docker compose down
+```
+
+## Полезные команды
+
+- `yarn build` — production-сборка.
+- `yarn preview` — предпросмотр собранного приложения.
+- `yarn lint` — проверка ESLint.
