@@ -16,16 +16,7 @@ const indexRoute = createRoute({
 	component: () => <AnalyzerPage />,
 });
 
-const fileRoute = createRoute({
-	getParentRoute: () => rootRoute,
-	path: '$fileId',
-	component: () => {
-		const { fileId } = fileRoute.useParams();
-		return <AnalyzerPage initialFileId={fileId} />;
-	},
-});
-
-const routeTree = rootRoute.addChildren([indexRoute, fileRoute]);
+const routeTree = rootRoute.addChildren([indexRoute]);
 
 export const router = createRouter({
 	routeTree,
