@@ -35,7 +35,7 @@ const INITIAL_STATE: AnalyzerState = {
 	lastSlide: true,
 	userContext: '',
 	maxTokens: 2000,
-	temperature: 0.4,
+	temperature: 0.1,
 	analysisResult: null,
 	submitError: null,
 	copyMessage: null,
