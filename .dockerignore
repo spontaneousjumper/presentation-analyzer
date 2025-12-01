@@ -6,9 +6,7 @@ dist
 .yarn/install-state.gz
 .yarn/cache/*.zip
 .pnp.*
-.env*
 **/*.log
 .vscode
 .idea
 coverage
-
