@@ -34,7 +34,7 @@ export function AnalyzerPage() {
 
 	return (
 		<div className='min-h-screen bg-linear-to-b from-slate-50 via-white to-slate-100 text-slate-900'>
-			<div className='mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 lg:px-8'>
+			<div className='mx-auto flex max-w-7xl flex-col gap-8 px-4 py-12 lg:px-8'>
 				<header className='space-y-3 text-left'>
 					<h3 className='text-xl font-semibold text-slate-900 lg:text-2xl'>
 						Загрузите PDF, выберите режим анализа и получите сводку по каждому
@@ -42,7 +42,7 @@ export function AnalyzerPage() {
 					</h3>
 				</header>
 
-				<main className='grid gap-6 lg:grid-cols-[2fr_1fr]'>
+				<main className='grid gap-6 lg:grid-cols-[5fr_3fr]'>
 					<div className='space-y-6'>
 						<SectionCard
 							title='Файл презентации'
@@ -186,12 +186,12 @@ export function AnalyzerPage() {
 					</div>
 
 					<div className='space-y-6'>
-						<SectionCard title='Результаты'>
-							<ResultsPanel result={state.analysisResult} />
-						</SectionCard>
-
 						<SectionCard title='Подсказки'>
 							<TipsList />
+						</SectionCard>
+
+						<SectionCard title='Результаты'>
+							<ResultsPanel result={state.analysisResult} />
 						</SectionCard>
 					</div>
 				</main>

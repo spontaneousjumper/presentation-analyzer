@@ -72,8 +72,9 @@ export function CriteriaForm({
 				<label className='block text-sm font-medium text-slate-700'>
 					Контекст для модели
 					<textarea
-						className='mt-2 w-full rounded border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200'
+						className='mt-2 w-full rounded border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 disabled:placeholder:text-slate-300 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200'
 						rows={3}
+						disabled={!useRag}
 						placeholder='Например: "Стиль Оренбургского государственного университета"'
 						value={userContext}
 						onChange={(event) => onChange({ userContext: event.target.value })}
